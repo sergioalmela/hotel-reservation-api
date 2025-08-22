@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<doctrine-mapping xmlns="http://doctrine-project.org/schemas/orm/doctrine-mapping">
+
+    <embeddable name="App\HotelReservations\Domain\ValueObject\ReservationPeriod">
+        <field name="checkIn" type="date" column="check_in" />
+        <field name="checkOut" type="date" column="check_out" />
+    </embeddable>
+
+</doctrine-mapping>

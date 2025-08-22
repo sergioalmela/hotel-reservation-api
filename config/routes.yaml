@@ -1,0 +1,7 @@
+hotel_reservations_controllers:
+    resource: ../src/HotelReservations/Infrastructure/Http/Controller/
+    type: attribute
+
+shared_controllers:
+    resource: ../src/Shared/Infrastructure/Http/Controller/
+    type: attribute

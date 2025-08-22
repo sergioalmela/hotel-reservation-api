@@ -1,0 +1,67 @@
+doctrine:
+    dbal:
+        default_connection: hotel_reservations
+        connections:
+            hotel_reservations:
+                url: '%env(resolve:DATABASE_HOTEL_RESERVATIONS_URL)%'
+                server_version: '16'
+                profiling_collect_backtrace: '%kernel.debug%'
+                use_savepoints: true
+
+        types:
+            hotel_id: App\HotelReservations\Infrastructure\Persistence\Doctrine\Types\HotelIdType
+            hotel_name: App\HotelReservations\Infrastructure\Persistence\Doctrine\Types\HotelNameType
+            room_id: App\HotelReservations\Infrastructure\Persistence\Doctrine\Types\RoomIdType
+            room_type: App\HotelReservations\Infrastructure\Persistence\Doctrine\Types\RoomTypeType
+            money_amount: App\HotelReservations\Infrastructure\Persistence\Doctrine\Types\MoneyAmountType
+            reservation_id: App\HotelReservations\Infrastructure\Persistence\Doctrine\Types\ReservationIdType
+
+    orm:
+        default_entity_manager: hotel_reservations
+        auto_generate_proxy_classes: true
+        enable_lazy_ghost_objects: true
+        entity_managers:
+            hotel_reservations:
+                connection: hotel_reservations
+                report_fields_where_declared: true
+                validate_xml_mapping: true
+                naming_strategy: doctrine.orm.naming_strategy.underscore_number_aware
+                auto_mapping: false
+                mappings:
+                    HotelReservationsEntity:
+                        is_bundle: false
+                        type: xml
+                        dir: '%kernel.project_dir%/src/HotelReservations/Infrastructure/Persistence/Doctrine/Mapping/Entity'
+                        prefix: 'App\HotelReservations\Domain\Entity'
+                        alias: HotelReservationsEntity
+                    HotelReservationsEmbeddable:
+                        is_bundle: false
+                        type: xml
+                        dir: '%kernel.project_dir%/src/HotelReservations/Infrastructure/Persistence/Doctrine/Mapping/ValueObject'
+                        prefix: 'App\HotelReservations\Domain\ValueObject'
+                        alias: HotelReservationsEmbeddable
+
+when@test:
+    doctrine:
+        dbal:
+            dbname_suffix: '_test%env(default::TEST_TOKEN)%'
+
+when@prod:
+    doctrine:
+        orm:
+            auto_generate_proxy_classes: false
+            proxy_dir: '%kernel.build_dir%/doctrine/orm/Proxies'
+            query_cache_driver:
+                type: pool
+                pool: doctrine.system_cache_pool
+            result_cache_driver:
+                type: pool
+                pool: doctrine.result_cache_pool
+
+    framework:
+        cache:
+            pools:
+                doctrine.result_cache_pool:
+                    adapter: cache.app
+                doctrine.system_cache_pool:
+                    adapter: cache.system

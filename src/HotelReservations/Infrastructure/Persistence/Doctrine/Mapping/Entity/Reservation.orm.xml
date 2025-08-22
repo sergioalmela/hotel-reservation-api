@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<doctrine-mapping xmlns="http://doctrine-project.org/schemas/orm/doctrine-mapping"
+                  xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                  xsi:schemaLocation="http://doctrine-project.org/schemas/orm/doctrine-mapping
+                          https://www.doctrine-project.org/schemas/orm/doctrine-mapping.xsd">
+
+    <entity name="App\HotelReservations\Domain\Entity\Reservation" table="reservation">
+
+        <id name="reservationId" type="reservation_id" column="id" />
+
+        <field name="hotelId" type="hotel_id" column="hotel_id" />
+        <field name="userId" type="string" column="user_id" length="100" />
+        <embedded name="reservationPeriod" class="App\HotelReservations\Domain\ValueObject\ReservationPeriod" />
+        <field name="rooms" type="json" column="rooms" />
+
+        <indexes>
+            <index name="idx_reservation_hotel_id" columns="hotel_id"/>
+            <index name="idx_reservation_user_id" columns="user_id"/>
+            <index name="idx_reservation_dates" columns="check_in,check_out"/>
+            <index name="idx_reservation_hotel_user" columns="hotel_id,user_id"/>
+        </indexes>
+    </entity>
+
+</doctrine-mapping>

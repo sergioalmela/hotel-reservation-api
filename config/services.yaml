@@ -1,0 +1,95 @@
+# This file is the entry point to configure your own services.
+# Files in the packages/ subdirectory configure your dependencies.
+
+# Put parameters here that don't need to change on each machine where the app is deployed
+# https://symfony.com/doc/current/best_practices.html#use-parameters-for-application-configuration
+parameters:
+
+services:
+    # default configuration for services in *this* file
+    _defaults:
+        autowire: true      # Automatically injects dependencies in your services.
+        autoconfigure: true # Automatically registers your services as commands, event subscribers, etc.
+        public: false       # Services are private by default
+
+    # makes classes in src/ available to be used as services
+    # this creates a service per class whose id is the fully-qualified class name
+    App\:
+        resource: '../src/'
+        exclude:
+            - '../src/*/Domain/Entity/'
+            - '../src/*/Domain/ValueObject/'
+            - '../src/*/Domain/Event/'
+    
+    # === QUERY HANDLERS ===
+    App\HotelReservations\Application\Query\GetHotelDetails\GetHotelDetailsQueryHandler:
+        tags:
+            - { name: messenger.message_handler, bus: query.bus }
+            
+    App\HotelReservations\Application\Query\GetHotelUserMetrics\GetHotelUserMetricsQueryHandler:
+        tags:
+            - { name: messenger.message_handler, bus: query.bus }
+
+    # === COMMAND HANDLERS ===
+    App\HotelReservations\Application\Command\CreateReservation\CreateReservationCommandHandler:
+        tags:
+            - { name: messenger.message_handler, bus: command.bus }
+
+    # === EVENT HANDLERS ===
+    App\HotelReservations\Application\EventHandler\ReservationCreatedEventHandler:
+        tags:
+            - { name: messenger.message_handler, bus: event.bus }
+
+    # === CONTROLLERS (must be public) ===
+    App\HotelReservations\Infrastructure\Http\Controller\:
+        resource: '../src/HotelReservations/Infrastructure/Http/Controller/'
+        tags: ['controller.service_arguments']
+        public: true
+
+    # === REPOSITORY BINDINGS ===
+    App\HotelReservations\Domain\Repository\HotelRepository:
+        class: App\HotelReservations\Infrastructure\Persistence\Doctrine\Repository\DoctrineHotelRepository
+        arguments:
+            $entityManager: '@doctrine.orm.hotel_reservations_entity_manager'
+            
+    App\HotelReservations\Domain\Repository\ReservationRepository:
+        class: App\HotelReservations\Infrastructure\Persistence\Doctrine\Repository\DoctrineReservationRepository
+        arguments:
+            $entityManager: '@doctrine.orm.hotel_reservations_entity_manager'
+            
+    App\HotelReservations\Application\Query\GetHotelUserMetrics\HotelUserMetricsReadModel:
+        class: App\HotelReservations\Infrastructure\Persistence\Doctrine\ReadModel\DoctrineHotelUserMetricsReadModel
+        arguments:
+            $entityManager: '@doctrine.orm.hotel_reservations_entity_manager'
+            
+    App\HotelReservations\Application\Query\CheckRoomAvailability\RoomAvailabilityReadModel:
+        class: App\HotelReservations\Infrastructure\Persistence\Doctrine\ReadModel\DoctrineRoomAvailabilityReadModel
+        arguments:
+            $entityManager: '@doctrine.orm.hotel_reservations_entity_manager'
+            
+    # === COMMANDS ===
+    App\HotelReservations\Infrastructure\Command\SeedHotelsCommand:
+        arguments:
+            $entityManager: '@doctrine.orm.hotel_reservations_entity_manager'
+
+    # === BUS BINDINGS ===
+    App\Shared\Domain\Bus\Command\CommandBus:
+        class: App\Shared\Infrastructure\Bus\Command\MessengerCommandBus
+        arguments:
+            $messageBus: '@command.bus'
+            
+    App\Shared\Domain\Bus\Event\EventBus:
+        class: App\Shared\Infrastructure\Bus\Event\MessengerEventBus
+        arguments:
+            $messageBus: '@event.bus'
+            
+    App\Shared\Domain\Bus\Query\QueryBus:
+        class: App\Shared\Infrastructure\Bus\Query\MessengerQueryBus
+        arguments:
+            $messageBus: '@query.bus'
+
+    App\Shared\Infrastructure\Http\EventListener\ApiExceptionListener:
+        arguments:
+            $debug: '%kernel.debug%'
+        tags:
+            - { name: kernel.event_listener, event: kernel.exception, method: onKernelException, priority: 100 }
